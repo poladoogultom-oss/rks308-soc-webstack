@@ -1,4 +1,5 @@
 import json, logging, os
+import pymysql
 from flask import Flask, request
 
 app = Flask(__name__)
@@ -14,9 +15,32 @@ h.setFormatter(JsonFormatter())
 app.logger.addHandler(h)
 app.logger.setLevel(logging.INFO)
 
+def get_db():
+    return pymysql.connect(
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "6033")),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASS"),
+        database=os.getenv("DB_NAME"),
+        connect_timeout=5,
+    )
+
 @app.route("/")
 def index():
     return f"Hello from {SERVER_ID}\n"
+
+@app.route("/dbtest")
+def dbtest():
+    try:
+        conn = get_db()
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1")
+            cur.fetchone()
+        conn.close()
+        return "DB OK\n"
+    except Exception as e:
+        app.logger.error(f"db_error type={type(e).__name__}")
+        return "DB ERROR\n", 503
 
 @app.route("/login", methods=["POST"])
 def login():

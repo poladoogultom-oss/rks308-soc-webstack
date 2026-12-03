@@ -1,6 +1,8 @@
 services:
   web1:
     build: ./app
+    env_file:
+      - .env
     environment:
       - SERVER_ID=web1
     volumes:
@@ -8,6 +10,8 @@ services:
     restart: unless-stopped
   web2:
     build: ./app
+    env_file:
+      - .env
     environment:
       - SERVER_ID=web2
     volumes:
@@ -42,4 +46,3 @@ services:
     depends_on:
       - lb
     restart: unless-stopped
-
