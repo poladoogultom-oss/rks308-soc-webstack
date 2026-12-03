@@ -1,0 +1,6 @@
+.env
+certs/
+privkey.pem
+logs/
+modsec_logs/
+nginx_logs/
